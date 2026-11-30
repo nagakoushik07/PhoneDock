@@ -11,8 +11,18 @@ android {
         applicationId = "com.example.phonedock"
         minSdk = 31
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2
+        versionName = "0.2"
+    }
+    // Permanent signing key, used when GitHub provides it as a secret
+    val keyPath = System.getenv("KEYSTORE_FILE")
+    if (!keyPath.isNullOrEmpty()) {
+        signingConfigs.getByName("debug") {
+            storeFile = file(keyPath)
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
+            keyAlias = "phonedock"
+            keyPassword = System.getenv("KEYSTORE_PASSWORD")
+        }
     }
     buildFeatures { compose = true }
     compileOptions {

@@ -1,31 +1,49 @@
 package com.example.phonedock
 
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
+import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import kotlinx.coroutines.delay
+import org.json.JSONArray
+import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -70,7 +88,7 @@ fun Dock() {
         state = pager,
         modifier = Modifier.fillMaxSize().background(Color.Black)
     ) { page ->
-        Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().padding(20.dp), contentAlignment = Alignment.Center) {
             when (page % PAGE_COUNT) {
                 0 -> HomePage()
                 1 -> NotificationsPage()
@@ -78,38 +96,6 @@ fun Dock() {
                 else -> MusicPage()
             }
         }
-    }
-}
-
-@Composable
-fun HomePage() {
-    val context = LocalContext.current
-    var now by remember { mutableStateOf(Date()) }
-    var dockBattery by remember { mutableIntStateOf(0) }
-
-    LaunchedEffect(Unit) {
-        val battery = context.getSystemService(BatteryManager::class.java)
-        while (true) {
-            now = Date()
-            dockBattery = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-            delay(1000)
-        }
-    }
-
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(SimpleDateFormat("hh:mm", Locale.getDefault()).format(now),
-            color = Color.White, fontSize = 96.sp)
-        Text(SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(now),
-            color = Color.LightGray, fontSize = 22.sp)
-        Spacer(Modifier.height(24.dp))
-        // Icons only, one per app
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            sampleNotes.distinctBy { it.app }.forEach { AppIcon(it.icon) }
-        }
-        Spacer(Modifier.height(32.dp))
-        // "--" until the laptop and main phone are connected
-        Text("Laptop --%    Mobile --%    Dock $dockBattery%",
-            color = Color.Gray, fontSize = 16.sp)
     }
 }
 
@@ -140,50 +126,5 @@ fun NotificationsPage() {
                 }
             }
         }
-    }
-}
-
-@Composable
-fun ShortcutsPage() {
-    var status by remember { mutableStateOf("Laptop not connected yet") }
-    Column(horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Laptop shortcuts", color = Color.White, fontSize = 24.sp)
-        listOf("VS Code", "Chrome", "Spotify", "Android Studio").chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                row.forEach { name ->
-                    Button(
-                        onClick = { status = "$name: laptop not connected yet" },
-                        modifier = Modifier.width(170.dp).height(64.dp)
-                    ) { Text(name) }
-                }
-            }
-        }
-        Text(status, color = Color.Gray)
-    }
-}
-
-@Composable
-fun MusicPage() {
-    var target by remember { mutableStateOf("Laptop") }
-    var status by remember { mutableStateOf("Controls not connected yet") }
-    fun press(action: String) { status = "$action on $target: not connected yet" }
-
-    Column(horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Nothing playing", color = Color.White, fontSize = 24.sp)
-        Button(onClick = { target = if (target == "Laptop") "Mobile" else "Laptop" }) {
-            Text("Controlling: $target")
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { press("Previous") }) { Text("Prev") }
-            Button(onClick = { press("Play/Pause") }) { Text("Play/Pause") }
-            Button(onClick = { press("Next") }) { Text("Next") }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { press("Volume down") }) { Text("Vol -") }
-            Button(onClick = { press("Volume up") }) { Text("Vol +") }
-        }
-        Text(status, color = Color.Gray)
     }
 }
