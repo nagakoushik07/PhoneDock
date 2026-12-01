@@ -30,7 +30,7 @@ fun MusicPage() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("dock", Context.MODE_PRIVATE) }
     var colorIndex by remember {
-        mutableIntStateOf(prefs.getInt("musicColor", 0).coerceIn(0, palette.lastIndex))
+        mutableIntStateOf(prefs.getInt("musicColor", palette.lastIndex).coerceIn(0, palette.lastIndex))
     }
     var picking by remember { mutableStateOf(false) }
     var target by remember { mutableStateOf("Laptop") }

@@ -11,8 +11,8 @@ android {
         applicationId = "com.example.phonedock"
         minSdk = 31
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.3"
+        versionCode = 4
+        versionName = "0.4"
     }
     // Permanent signing key, used when GitHub provides it as a secret
     val keyPath = System.getenv("KEYSTORE_FILE")

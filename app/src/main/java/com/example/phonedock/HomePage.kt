@@ -35,6 +35,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlin.math.sin
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -63,6 +69,7 @@ fun HomePage(wallpaper: Wallpaper, onEditing: (Boolean) -> Unit) {
     var panX by remember { mutableFloatStateOf(prefs.getFloat("panX", 0f)) }
     var panY by remember { mutableFloatStateOf(prefs.getFloat("panY", 0f)) }
     var dim by remember { mutableFloatStateOf(prefs.getFloat("dim", 0.15f)) }
+    var tilt by remember { mutableFloatStateOf(prefs.getFloat("tilt", 0f)) }
     var editing by remember { mutableStateOf(false) }
     var now by remember { mutableStateOf(Date()) }
 
@@ -90,7 +97,15 @@ fun HomePage(wallpaper: Wallpaper, onEditing: (Boolean) -> Unit) {
         val image = remember(bitmap) { bitmap.asImageBitmap() }
         Image(
             image, contentDescription = null,
+            // The first layer tilts around the center and enlarges to hide empty corners
             modifier = Modifier.fillMaxSize().graphicsLayer {
+                rotationZ = tilt
+                val angle = Math.toRadians(abs(tilt).toDouble())
+                val shape = max(size.width, size.height) / max(1f, min(size.width, size.height))
+                val cover = (cos(angle) + sin(angle) * shape).toFloat()
+                scaleX = cover
+                scaleY = cover
+            }.graphicsLayer {
                 scaleX = zoom
                 scaleY = zoom
                 transformOrigin = TransformOrigin((panX + 1) / 2, (panY + 1) / 2)
@@ -191,7 +206,7 @@ fun HomePage(wallpaper: Wallpaper, onEditing: (Boolean) -> Unit) {
                                 Modifier.size(36.dp)
                                     .background(clockColors[i], CircleShape)
                                     .border(if (i == colorIndex) 3.dp else 1.dp,
-                                        if (i == colorIndex) Color(0xFF7C4DFF) else Color.Gray,
+                                        if (i == colorIndex) Color.White else Color.DarkGray,
                                         CircleShape)
                                     .clickable {
                                         colorIndex = i
@@ -229,6 +244,15 @@ fun HomePage(wallpaper: Wallpaper, onEditing: (Boolean) -> Unit) {
                     }
                     OutlinedButton(enabled = !wallpaper.busy,
                         onClick = { wallpaper.retryCutout() }) { Text("Retry cutout") }
+                    OutlinedButton(enabled = !wallpaper.busy,
+                        onClick = { wallpaper.rotate() }) { Text("⟳ Rotate 90°") }
+                    Adjust("Tilt: ${tilt.roundToInt()}°", tilt, -45f..45f, { tilt = it }) {
+                        prefs.edit().putFloat("tilt", tilt).apply()
+                    }
+                    TextButton(onClick = {
+                        tilt = 0f
+                        prefs.edit().putFloat("tilt", 0f).apply()
+                    }) { Text("Reset tilt") }
                     Adjust("Picture zoom", zoom, 1f..2f, { zoom = it }) {
                         prefs.edit().putFloat("zoom", zoom).apply()
                     }

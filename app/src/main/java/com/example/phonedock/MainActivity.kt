@@ -13,9 +13,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -36,8 +37,9 @@ class MainActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         hideSystemBars()
+        Alarms.restore(this)
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme()) { Dock() }
+            MaterialTheme(colorScheme = grayScheme) { Dock() }
         }
     }
 
@@ -57,7 +59,7 @@ class MainActivity : ComponentActivity() {
 }
 
 // Order of the loop
-val pageNames = listOf("Home", "Notifications", "Calendar", "Timer & Alarm", "Todos", "Music")
+val pageNames = listOf("Home", "Calendar", "Notifications", "Timer & Alarm", "Todos", "Music")
 
 @Composable
 fun Dock() {
@@ -83,13 +85,15 @@ fun Dock() {
             when (page % count) {
                 // Home fills the whole screen so the picture has no border
                 0 -> HomePage(wallpaper) { editingHome = it }
-                1 -> Box(inner) { NotificationsPage() }
-                2 -> Box(inner) { ComingSoon("Calendar", "Coming in step 2") }
-                3 -> Box(inner) { ComingSoon("Timer & Alarm", "Coming in step 3") }
-                4 -> Box(inner) { ComingSoon("Todos", "Coming in step 2") }
+                1 -> Box(inner) { CalendarPage() }
+                2 -> Box(inner) { NotificationsPage() }
+                3 -> Box(inner) { TimerPage() }
+                4 -> Box(inner) { TodosPage() }
                 else -> Box(inner) { MusicPage() }
             }
         }
+
+        RingingBanner(Modifier.align(Alignment.TopCenter))
 
         if (!overview && !editingHome) {
             OverviewHandle(Modifier.align(Alignment.BottomCenter)) { overview = true }
@@ -131,7 +135,7 @@ fun OverviewHandle(modifier: Modifier, onOpen: () -> Unit) {
 
 @Composable
 fun Overview(current: Int, onClose: () -> Unit, onSelect: (Int) -> Unit) {
-    val symbols = listOf("🕒", "🔔", "📅", "⏳", "✅", "🎵")
+    val symbols = listOf("🕒", "📅", "🔔", "⏳", "✅", "🎵")
     Column(
         Modifier.fillMaxSize().background(Color(0xF5000000))
             // Blocks touches from reaching the page underneath
@@ -163,13 +167,22 @@ fun Overview(current: Int, onClose: () -> Unit, onSelect: (Int) -> Unit) {
 }
 
 @Composable
-fun ComingSoon(title: String, note: String) {
-    Column(
-        Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(title, color = Color.White, fontSize = 32.sp)
-        Text(note, color = Color.Gray, fontSize = 16.sp)
+fun RingingBanner(modifier: Modifier) {
+    val context = LocalContext.current
+    var ringing by remember { mutableStateOf(emptyList<Int>()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            ringing = Alarms.ringingIds(context)
+            delay(1000)
+        }
+    }
+    if (ringing.isNotEmpty()) {
+        Button(
+            onClick = {
+                ringing.forEach { Alarms.stopRinging(context, it) }
+                ringing = emptyList()
+            },
+            modifier = modifier.padding(top = 12.dp)
+        ) { Text("⏰ Ringing. Tap to stop") }
     }
 }

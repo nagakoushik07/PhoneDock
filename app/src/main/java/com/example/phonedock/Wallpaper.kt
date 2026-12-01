@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
+import android.graphics.Matrix
 import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -96,6 +97,38 @@ class Wallpaper(private val context: Context, private val scope: CoroutineScope)
         prefs.edit().putString("pictureId", id).apply()
         deleteOthers(id)
         makeCutout(picture, id)
+    }
+
+    // Turns the picture and its cutout together, so they stay lined up
+    fun rotate() {
+        val picture = background ?: return
+        val subject = cutout
+        work("Could not rotate the picture") {
+            val id = System.currentTimeMillis().toString()
+            val turned = withContext(Dispatchers.IO) {
+                val newPicture = quarterTurn(picture)
+                backgroundFile(id).outputStream().use {
+                    newPicture.compress(Bitmap.CompressFormat.JPEG, 95, it)
+                }
+                val newSubject = subject?.let { quarterTurn(it) }
+                if (newSubject != null) {
+                    cutoutFile(id).outputStream().use {
+                        newSubject.compress(Bitmap.CompressFormat.PNG, 100, it)
+                    }
+                }
+                newPicture to newSubject
+            }
+            background = turned.first
+            cutout = turned.second
+            prefs.edit().putString("pictureId", id).apply()
+            deleteOthers(id)
+            message = "Picture rotated"
+        }
+    }
+
+    private fun quarterTurn(bitmap: Bitmap): Bitmap {
+        val turn = Matrix().apply { postRotate(90f) }
+        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, turn, true)
     }
 
     fun retryCutout() {
