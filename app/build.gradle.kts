@@ -11,8 +11,8 @@ android {
         applicationId = "com.example.phonedock"
         minSdk = 31
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2"
+        versionCode = 3
+        versionName = "0.3"
     }
     // Permanent signing key, used when GitHub provides it as a secret
     val keyPath = System.getenv("KEYSTORE_FILE")
@@ -38,4 +38,6 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.core:core-ktx:1.15.0")
+    // Cuts out the picture subject for the depth effect
+    implementation("com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1")
 }
