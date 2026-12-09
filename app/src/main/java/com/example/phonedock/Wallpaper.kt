@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.graphics.Matrix
+import androidx.compose.ui.graphics.Color as ComposeColor
 import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,12 +31,46 @@ class Wallpaper(private val context: Context, private val scope: CoroutineScope)
         private set
     var cutout by mutableStateOf<Bitmap?>(null)
         private set
+    var accent by mutableStateOf<ComposeColor?>(null)
+        private set
+    var glass by mutableStateOf(false)
+        private set
     var busy by mutableStateOf(false)
         private set
     var message by mutableStateOf("")
         private set
 
     private val prefs = context.getSharedPreferences("dock", Context.MODE_PRIVATE)
+
+    init { glass = prefs.getBoolean("glass", true) }
+
+    fun setGlass(value: Boolean) {
+        glass = value
+        prefs.edit().putBoolean("glass", value).apply()
+    }
+
+    // Average color of the picture, favoring the more colorful parts
+    private fun accentOf(bitmap: Bitmap): ComposeColor {
+        val small = Bitmap.createScaledBitmap(bitmap, 24, 24, true)
+        val hsv = FloatArray(3)
+        var r = 0.0; var g = 0.0; var b = 0.0; var total = 0.0
+        for (y in 0 until small.height) for (x in 0 until small.width) {
+            val p = small.getPixel(x, y)
+            android.graphics.Color.colorToHSV(p, hsv)
+            val weight = hsv[1] * hsv[2] + 0.01
+            r += android.graphics.Color.red(p) * weight
+            g += android.graphics.Color.green(p) * weight
+            b += android.graphics.Color.blue(p) * weight
+            total += weight
+        }
+        val average = android.graphics.Color.rgb(
+            (r / total).toInt(), (g / total).toInt(), (b / total).toInt())
+        android.graphics.Color.colorToHSV(average, hsv)
+        // Gray pictures stay gray, colorful ones get a clear color
+        if (hsv[1] > 0.15f) hsv[1] = hsv[1].coerceAtLeast(0.45f)
+        hsv[2] = hsv[2].coerceIn(0.35f, 0.85f)
+        return ComposeColor(android.graphics.Color.HSVToColor(hsv))
+    }
 
     private fun backgroundFile(id: String) = File(context.filesDir, "bg_$id.jpg")
     private fun cutoutFile(id: String) = File(context.filesDir, "fg_$id.png")
@@ -50,6 +85,7 @@ class Wallpaper(private val context: Context, private val scope: CoroutineScope)
                 }
                 background = pair.first
                 cutout = pair.second
+                pair.first?.let { accent = withContext(Dispatchers.Default) { accentOf(it) } }
             }
         }
     }
@@ -94,6 +130,7 @@ class Wallpaper(private val context: Context, private val scope: CoroutineScope)
         }
         background = picture
         cutout = null
+        accent = withContext(Dispatchers.Default) { accentOf(picture) }
         prefs.edit().putString("pictureId", id).apply()
         deleteOthers(id)
         makeCutout(picture, id)
@@ -141,6 +178,7 @@ class Wallpaper(private val context: Context, private val scope: CoroutineScope)
         if (busy) return
         background = null
         cutout = null
+        accent = null
         message = ""
         prefs.edit().remove("pictureId").apply()
         deleteOthers(null)

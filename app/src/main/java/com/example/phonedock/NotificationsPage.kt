@@ -72,7 +72,7 @@ fun NotificationsPage() {
             sampleNotes.forEach { note ->
                 Row(
                     Modifier.fillMaxWidth()
-                        .background(Color(0xFF1C1C1C), RoundedCornerShape(16.dp))
+                        .background(LocalCard.current, RoundedCornerShape(16.dp))
                         .padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -91,7 +91,7 @@ fun NotificationsPage() {
 @Composable
 fun BatteryCard(name: String, percent: Int?, status: String, modifier: Modifier) {
     Column(
-        modifier.background(Color(0xFF161616), RoundedCornerShape(14.dp)).padding(10.dp)
+        modifier.background(LocalCard.current, RoundedCornerShape(14.dp)).padding(10.dp)
     ) {
         Text(name, color = Color.Gray, fontSize = 12.sp)
         Text(if (percent == null) "--%" else "$percent%", color = Color.White, fontSize = 22.sp)

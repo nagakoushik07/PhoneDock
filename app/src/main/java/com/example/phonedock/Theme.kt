@@ -1,6 +1,7 @@
 package com.example.phonedock
 
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 private val light = Color(0xFFC9C9C9)
@@ -28,3 +29,7 @@ val grayScheme = darkColorScheme(
     outline = Color(0xFF8A8A8A), outlineVariant = Color(0xFF4D4D4D),
     inversePrimary = mid
 )
+
+// Panel colors. They follow the Home picture when the theme tint is on.
+val LocalCard = compositionLocalOf { Color(0xFF1C1C1C) }
+val LocalCardStrong = compositionLocalOf { Color(0xFF4A4A4A) }

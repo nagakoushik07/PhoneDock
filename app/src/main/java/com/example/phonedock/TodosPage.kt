@@ -95,7 +95,7 @@ fun TodosPage() {
                             Box(
                                 Modifier.size(36.dp).padding(4.dp)
                                     .background(
-                                        if (ticked) Color(0xFFC9C9C9) else Color(0xFF262626),
+                                        if (ticked) Color(0xFFC9C9C9) else LocalCard.current,
                                         RoundedCornerShape(6.dp))
                                     .clickable {
                                         val done = if (ticked) habit.done - key else habit.done + key

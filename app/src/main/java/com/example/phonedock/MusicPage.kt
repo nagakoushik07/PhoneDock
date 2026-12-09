@@ -54,7 +54,7 @@ fun MusicPage() {
             // 1. Device being controlled
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 listOf("Laptop", "Mobile").forEach { device ->
-                    val back = if (device == target) color else Color(0xFF242424)
+                    val back = if (device == target) color else LocalCard.current
                     Button(
                         onClick = { target = device },
                         colors = ButtonDefaults.buttonColors(
@@ -107,7 +107,7 @@ fun SwipeBar(label: String, value: Float, color: Color, onChange: (Float) -> Uni
     Column(
         Modifier.width(100.dp).fillMaxHeight()
             .clip(RoundedCornerShape(24.dp))
-            .background(Color(0xFF111111))
+            .background(LocalCard.current)
             .pointerInput(Unit) {
                 detectVerticalDragGestures { pointer, amount ->
                     pointer.consume()

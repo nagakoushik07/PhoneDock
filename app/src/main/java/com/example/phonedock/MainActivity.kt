@@ -19,7 +19,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -74,7 +76,17 @@ fun Dock() {
     var overview by remember { mutableStateOf(false) }
     var editingHome by remember { mutableStateOf(false) }
 
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
+    val accent = wallpaper.accent
+    val tinted = wallpaper.glass && accent != null
+    val card = if (tinted) lerp(accent!!, Color.Black, 0.35f).copy(alpha = 0.5f)
+        else Color(0xFF1C1C1C)
+    val strong = if (tinted) lerp(accent!!, Color.White, 0.15f).copy(alpha = 0.75f)
+        else Color(0xFF4A4A4A)
+    val backdrop = if (tinted) Brush.verticalGradient(listOf(lerp(Color.Black, accent!!, 0.5f), Color.Black))
+        else Brush.verticalGradient(listOf(Color.Black, Color.Black))
+
+    CompositionLocalProvider(LocalCard provides card, LocalCardStrong provides strong) {
+    Box(Modifier.fillMaxSize().background(backdrop)) {
         HorizontalPager(
             state = pager,
             modifier = Modifier.fillMaxSize(),
@@ -108,6 +120,7 @@ fun Dock() {
                 }
             }
         }
+    }
     }
 }
 
@@ -149,7 +162,7 @@ fun Overview(current: Int, onClose: () -> Unit, onSelect: (Int) -> Unit) {
                 row.forEach { i ->
                     Column(
                         Modifier.weight(1f).fillMaxHeight()
-                            .background(Color(0xFF1B1B1B), RoundedCornerShape(20.dp))
+                            .background(LocalCard.current, RoundedCornerShape(20.dp))
                             .border(2.dp, if (i == current) Color.White else Color.Transparent,
                                 RoundedCornerShape(20.dp))
                             .clickable { onSelect(i) },

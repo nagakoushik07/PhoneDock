@@ -92,7 +92,7 @@ fun CalendarPage() {
                         Box(
                             Modifier.weight(1f).fillMaxHeight().padding(2.dp)
                                 .background(
-                                    if (date != null && date == selected) Color(0xFF4A4A4A)
+                                    if (date != null && date == selected) LocalCardStrong.current
                                     else Color.Transparent,
                                     RoundedCornerShape(8.dp))
                                 .border(
@@ -128,7 +128,7 @@ fun CalendarPage() {
                     Text(
                         event.text, color = Color.White,
                         modifier = Modifier.fillMaxWidth()
-                            .background(Color(0xFF1C1C1C), RoundedCornerShape(12.dp))
+                            .background(LocalCard.current, RoundedCornerShape(12.dp))
                             .clickable { editing = event }
                             .padding(12.dp)
                     )

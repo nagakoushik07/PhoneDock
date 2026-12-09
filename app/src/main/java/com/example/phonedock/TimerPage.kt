@@ -179,7 +179,7 @@ fun TimerPage() {
                     items(alarms, key = { it.id }) { alarm ->
                         Row(
                             Modifier.fillMaxWidth()
-                                .background(Color(0xFF1C1C1C), RoundedCornerShape(14.dp))
+                                .background(LocalCard.current, RoundedCornerShape(14.dp))
                                 .clickable { editing = alarm }
                                 .padding(horizontal = 14.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically

@@ -244,6 +244,9 @@ fun HomePage(wallpaper: Wallpaper, onEditing: (Boolean) -> Unit) {
                     }
                     OutlinedButton(enabled = !wallpaper.busy,
                         onClick = { wallpaper.retryCutout() }) { Text("Retry cutout") }
+                    Toggle("Tint other pages with picture", wallpaper.glass) {
+                        wallpaper.setGlass(it)
+                    }
                     OutlinedButton(enabled = !wallpaper.busy,
                         onClick = { wallpaper.rotate() }) { Text("⟳ Rotate 90°") }
                     Adjust("Tilt: ${tilt.roundToInt()}°", tilt, -45f..45f, { tilt = it }) {
